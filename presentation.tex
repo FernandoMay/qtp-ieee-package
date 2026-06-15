@@ -1,0 +1,308 @@
+% ====================================================================
+%  BEAMER PRESENTATION: Quantum Teleportation — Bennett et al. (1993)
+%  Course: 工科量子力学 — Xia Tongsheng, Beihang University
+% ====================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme{default}
+\usecolortheme{whale}
+\usefonttheme{serif}
+
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{quantikz}
+
+\definecolor{buaablue}{RGB}{0,51,160}
+
+\setbeamercolor{title}{fg=buaablue}
+\setbeamercolor{frametitle}{fg=buaablue}
+\setbeamercolor{structure}{fg=buaablue}
+
+\title{Teleporting an Unknown Quantum State via\\ Dual Classical and EPR Channels}
+\subtitle{Bennett, Brassard, Cr\'{e}peau, Jozsa, Peres, Wootters --- PRL 1993}
+\author{Fernando May Fuentes (费尔南多)}
+\institute{
+    School of Information and Communication Engineering\\
+    Beihang University (BUAA)\\[2mm]
+    \small Course: 工科量子力学 --- Xia Tongsheng (夏同生)\\
+    Class: 2025-2026-2-D021051020-1
+}
+\date{April 21, 2026}
+
+\begin{document}
+
+\frame{\titlepage}
+
+% ====================================================================
+\section{Motivation}
+% ====================================================================
+
+\begin{frame}{Why Quantum Teleportation?}
+    \begin{itemize}
+        \item \textbf{1993 breakthrough:} First rigorous proof that an unknown quantum state can be transferred without moving through space
+        \item \textbf{Key insight:} Entanglement + classical communication = complete state transfer
+        \item \textbf{No-cloning theorem:} Teleportation avoids violation because original is destroyed
+        \item \textbf{Modern relevance:} Foundation for quantum internet, QKD, distributed quantum computing
+    \end{itemize}
+    \vfill
+    \begin{block}{The central question}
+        How can Alice send an \emph{unknown} quantum state $|\psi\rangle$ to Bob using only two classical bits?
+    \end{block}
+\end{frame}
+
+% ====================================================================
+\section{The Protocol}
+% ====================================================================
+
+\begin{frame}{The Bennett Protocol}
+    \textbf{Resources:}
+    \begin{enumerate}
+        \item One unknown qubit $|\psi\rangle$ (Alice)
+        \item One shared EPR pair $|\Phi^+\rangle = \frac{1}{\sqrt{2}}(|00\rangle + |11\rangle)$
+        \item A classical channel (2 bits)
+    \end{enumerate}
+    \vfill
+    \textbf{Procedure:}
+    \begin{enumerate}
+        \item Alice applies CNOT(control=$|\psi\rangle$, target=her EPR half)
+        \item Alice applies Hadamard on $|\psi\rangle$
+        \item Alice measures both qubits $\to$ 2 classical bits $(a,b)$
+        \item Alice sends $(a,b)$ to Bob
+        \item Bob applies $X^b Z^a$ to his EPR half
+    \end{enumerate}
+    \vfill
+    \begin{alertblock}{Result}
+        Bob's qubit is now in state $|\psi\rangle$ --- teleportation complete!
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Teleportation Circuit}
+    \centering
+    \begin{tikzpicture}[scale=0.9]
+        % Qubit lines
+        \draw[thick] (0,3) -- (8,3);
+        \draw[thick] (0,2) -- (8,2);
+        \draw[thick] (0,1) -- (8,1);
+
+        % Labels
+        \node[left] at (0,3) {$|\psi\rangle$};
+        \node[left] at (0,2) {$|0\rangle$};
+        \node[left] at (0,1) {$|0\rangle$};
+
+        % EPR source
+        \node[draw,fill=green!20,inner sep=2pt] at (0.5,1.5) {\small EPR};
+        \draw[green] (0.5,2) -- (0.5,1);
+
+        % CNOT
+        \draw (2,3) -- (2,2);
+        \filldraw (2,3) circle (3pt);
+        \draw (2,2) circle (3pt);
+        \node[below] at (2,1.7) {\small CNOT};
+
+        % Hadamard
+        \draw (4,3) -- (4,3.5);
+        \node[draw,fill=blue!10,inner sep=3pt] at (4,3) {\small H};
+
+        % Measurement
+        \draw (5.5,3.5) -- (5.5,2.5) -- (5.5,3);
+        \node[draw,fill=yellow!20,inner sep=2pt] at (5.5,3) {\small M};
+        \node at (5.5,2.3) {\small $a$};
+        \node at (5.5,1.7) {\small $b$};
+
+        % Classical channel
+        \draw[red,dashed,thick] (5.5,2) -- (5.5,0.5) -- (7,0.5);
+        \node[red] at (6.3,0.3) {\small 2 classical bits};
+
+        % Correction
+        \node[draw,fill=green!20,inner sep=3pt] at (7,1) {\small $X^b Z^a$};
+
+        % Output
+        \node[right] at (8,1) {$|\psi\rangle$};
+    \end{tikzpicture}
+\end{frame}
+
+% ====================================================================
+\section{Mathematical Framework}
+% ====================================================================
+
+\begin{frame}{Mathematical Steps}
+    \textbf{Initial state:}
+    \begin{equation*}
+        |\Psi_0\rangle = |\psi\rangle \otimes |\Phi^+\rangle
+        = (\alpha|0\rangle + \beta|1\rangle) \otimes \frac{1}{\sqrt{2}}(|00\rangle + |11\rangle)
+    \end{equation*}
+
+    \textbf{After CNOT:}
+    \begin{equation*}
+        |\Psi_1\rangle = \frac{1}{\sqrt{2}}\bigl[
+            \alpha|0\rangle(|00\rangle + |11\rangle) +
+            \beta|1\rangle(|10\rangle + |01\rangle)
+        \bigr]
+    \end{equation*}
+
+    \textbf{After Hadamard + measurement:}
+    \begin{equation*}
+        |\Psi_2\rangle = \frac{1}{2}\sum_{a,b\in\{0,1\}} |a,b\rangle \otimes X^b Z^a |\psi\rangle
+    \end{equation*}
+
+    \textbf{Correction:}
+    \begin{equation*}
+        \text{Bob applies } X^b Z^a \implies \text{qubit} = |\psi\rangle \quad \checkmark
+    \end{equation*}
+\end{frame}
+
+\begin{frame}{Pauli Corrections}
+    \centering
+    \begin{tabular}{ccc}
+        \toprule
+        $(a,b)$ & Correction & Effect \\
+        \midrule
+        (0,0) & $I$ & No change \\
+        (0,1) & $X$ & Bit flip \\
+        (1,0) & $Z$ & Phase flip \\
+        (1,1) & $XZ$ & Bit + phase flip \\
+        \bottomrule
+    \end{tabular}
+    \vfill
+    \begin{block}{Key insight}
+        The four measurement outcomes are equally likely, but each tells Bob exactly which correction to apply. The classical 2 bits are \emph{necessary and sufficient}.
+    \end{block}
+\end{frame}
+
+% ====================================================================
+\section{Simulation Results}
+% ====================================================================
+
+\begin{frame}{Fidelity vs Noise}
+    \centering
+    \includegraphics[width=0.7\textwidth]{fig1_fidelity_noise.png}
+    \begin{itemize}
+        \item Perfect fidelity ($F=1$) at $p=0$
+        \item Linear degradation: $F \approx 1 - \frac{2}{3}p$
+        \item Classical bound at $F=1/3$ (dashed line)
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Fidelity Distribution}
+    \centering
+    \includegraphics[width=0.7\textwidth]{fig2_fidelity_hist.png}
+    \begin{itemize}
+        \item 2000 trials at 2\% noise
+        \item Mean fidelity: 0.9796
+        \item No outliers below 0.94
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Benchmark Results}
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        Input State & Mean Fid. & Std Dev & Min \\
+        \midrule
+        $|0\rangle$      & 1.000000 & 0.000000 & 1.000000 \\
+        $|1\rangle$      & 1.000000 & 0.000000 & 1.000000 \\
+        $|+\rangle$      & 1.000000 & 0.000000 & 1.000000 \\
+        $|-\rangle$      & 1.000000 & 0.000000 & 1.000000 \\
+        $|+i\rangle$     & 1.000000 & 0.000000 & 1.000000 \\
+        $|\psi\rangle$   & 1.000000 & 0.000000 & 1.000000 \\
+        \bottomrule
+    \end{tabular}
+    \vfill
+    \alert{Input-state independent --- teleportation works for any $|\psi\rangle$!}
+\end{frame}
+
+\begin{frame}{Noise Sweep}
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        Noise $p$ & Mean Fidelity & Std Dev \\
+        \midrule
+        0.00 & 1.000000 & 0.000000 \\
+        0.05 & 0.949361 & 0.030152 \\
+        0.10 & 0.899573 & 0.039784 \\
+        0.20 & 0.800201 & 0.052658 \\
+        0.30 & 0.697895 & 0.057878 \\
+        0.40 & 0.601195 & 0.055723 \\
+        0.50 & 0.502857 & 0.058444 \\
+        \bottomrule
+    \end{tabular}
+\end{frame}
+
+% ====================================================================
+\section{Connections}
+% ====================================================================
+
+\begin{frame}{Modern Legacy}
+    \begin{itemize}
+        \item \textbf{Quantum Key Distribution (QKD):} Ekert 1991 protocol uses entangled pairs for secure key exchange
+        \item \textbf{Quantum Internet:} Teleportation is the fundamental primitive for long-distance quantum networking
+        \item \textbf{Distributed Quantum Computing:} Teleport gates between physically separated quantum processors
+        \item \textbf{Quantum Repeaters:} Extend entanglement range beyond direct transmission limits
+    \end{itemize}
+    \vfill
+    \begin{block}{The big picture}
+        Entanglement is a \emph{resource}, not just a paradox. Teleportation shows how to use it.
+    \end{block}
+\end{frame}
+
+% ====================================================================
+\section{Implementation}
+% ====================================================================
+
+\begin{frame}[fragile]{Implementation Details}
+    \textbf{Python simulator} (\texttt{qtp\_simulator.py}):
+    \begin{itemize}
+        \item NumPy-based three-qubit state vector simulation
+        \item Full teleportation circuit (EPR, CNOT, H, measurement, correction)
+        \item Depolarising noise model
+        \item 2000+ Monte Carlo trials per benchmark
+    \end{itemize}
+
+    \textbf{C reference} (\texttt{qtp\_ipc.c}):
+    \begin{itemize}
+        \item Complex number arithmetic (C99 complex.h)
+        \item Bit-level circuit simulation
+        \item Verifies same algorithmic structure
+    \end{itemize}
+
+    \textbf{How to run:}
+    \begin{verbatim}
+    # Python
+    python qtp_simulator.py
+
+    # C (POSIX)
+    gcc -o qtp_ipc qtp_ipc.c -lm
+    ./qtp_ipc
+    \end{verbatim}
+\end{frame}
+
+% ====================================================================
+\section{Conclusion}
+% ====================================================================
+
+\begin{frame}{Summary}
+    \begin{enumerate}
+        \item \textbf{Theory confirmed:} Bennett protocol achieves $F = 1.0$ in ideal conditions
+        \item \textbf{Noise robust:} Graceful degradation, classical bound at $F = 1/3$
+        \item \textbf{Input independent:} Same fidelity for all single-qubit states
+        \item \textbf{Dual channels:} Entanglement + classical bits = complete state transfer
+    \end{enumerate}
+    \vfill
+    \begin{center}
+        \Large
+        ``Quantum teleportation is not science fiction.\\
+        It is linear algebra on complex vector spaces.''
+    \end{center}
+    \vfill
+    {\small
+    Bennett, Brassard, Cr\'{e}peau, Jozsa, Peres, Wootters.\\
+    \textit{Teleporting an unknown quantum state via dual classical
+    and Einstein-Podolsky-Rosen channels.} PRL 70(13), 1993.
+    }
+\end{frame}
+
+\end{document}

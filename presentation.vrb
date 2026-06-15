@@ -1,0 +1,25 @@
+\frametitle{Implementation Details}
+\textbf{Python simulator} (\texttt{qtp\_simulator.py}):
+    \begin{itemize}
+        \item NumPy-based three-qubit state vector simulation
+        \item Full teleportation circuit (EPR, CNOT, H, measurement, correction)
+        \item Depolarising noise model
+        \item 2000+ Monte Carlo trials per benchmark
+    \end{itemize}
+
+    \textbf{C reference} (\texttt{qtp\_ipc.c}):
+    \begin{itemize}
+        \item Complex number arithmetic (C99 complex.h)
+        \item Bit-level circuit simulation
+        \item Verifies same algorithmic structure
+    \end{itemize}
+
+    \textbf{How to run:}
+    \begin{verbatim}
+    # Python
+    python qtp_simulator.py
+
+    # C (POSIX)
+    gcc -o qtp_ipc qtp_ipc.c -lm
+    ./qtp_ipc
+    \end{verbatim}
